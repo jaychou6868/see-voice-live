@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin"><!-- 12/1：有些 App 內建瀏覽器不送網站來源，YouTube 會拒播（錯誤 153）→ 明確要求送出 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#06080c">
+<title>看見你的聲音</title>
+<script>
+// 12/5：網址少了結尾斜線（app.thisissingple.com/lp/see-voice）時，圖片、程式的相對路徑會錯 → 先補斜線
+if (/\/(lp\/see-voice|see-voice-live|see-voice-test)$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+</script>
+<script>
+// 11/29 Karen 錄影：iOS 26 的 Safari（和 Chrome）網址列浮在網頁上，最下面一排被蓋住；手機回報的安全距離沒算到它 → 自己多留一段。
+// IG／FB／LINE／微信／Threads 裡面開的網頁，網址列在網頁外面，不用留。加到桌面的（standalone）也不用。
+(function () {
+  var ua = navigator.userAgent, ios = /iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (!ios || navigator.standalone || /Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|Barcelona|Threads|KAKAOTALK|WhatsApp/i.test(ua)) return;
+  var v = (ua.match(/Version\/(\d+)/) || [])[1], os = ua.match(/OS (\d+)_(\d+)/), osn = os ? +os[1] + os[2] / 100 : 0;
+  // iOS 26 起 Safari 的版本是 26，但系統版本被凍結在 18_6 → 用 Safari 版本判斷
+  // 11/30 Karen 實測：Chrome 顯示完整、只有 Safari 被擋 → 只對 Safari 26 以上（Chrome／Firefox／Edge 在 iPhone 上的身分是 CriOS／FxiOS／EdgiOS）
+  if (!(v && +v >= 26 && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua))) return;
+  // 11/30 下午 Karen 截圖：同一支 Safari 26，有時工具列浮在網頁上面（要讓開），有時網頁只到工具列上緣（不用讓，讓了整個畫面往上縮、下面空一大塊）
+  // → 看網頁實際有多高：網頁底部延伸到螢幕最下面（螢幕高 − 網頁高 只剩上面狀態列那一點）才代表工具列蓋在網頁上，才讓開
+  var de = document.documentElement, fit = function () {
+    var sh = Math.max(screen.height, screen.width) , portrait = innerHeight > innerWidth, hid = (portrait ? sh : Math.min(screen.height, screen.width)) - innerHeight;
+    de.classList.toggle('tb26', hid < 110);
+  };
+  fit(); addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+})();
+</script>
+  <script type="module" crossorigin src="./assets/index-Bic9uA3E.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BLNPeylV.css">
+</head>
+<body>
+<div id="rotate" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><b>把手機轉直來用</b><span>直的畫面才放得下歌詞、喉嚨的圖和唱歌的線</span></div>
+<div id="app" class="sing">
+  <header class="top glass" id="top">
+    <span class="brand">看見你的聲音<i id="mic" class="mic" title="麥克風"></i></span>
+    <button class="sgchip" id="sgPick" type="button" aria-label="換一首歌"><span class="sgc-t"><b id="sgTitle">選一首歌</b><small id="sgSub"></small></span><i class="chg" aria-hidden="true">換歌</i></button>
+    <button class="tbtn" id="howBtn" type="button" aria-label="玩法小提示">小提示</button>
+    <span class="unl" id="unl" hidden><i></i><i></i><i></i><em id="unlN">0/3 次</em></span>
+  </header>
+  <section id="media">
+    <div class="sg-vid" id="sgVid"><div id="sgYT"></div><div class="sg-vcov" id="sgVcov"></div><p class="sg-vmsg" id="sgVmsg"></p></div>
+  </section>
+  <section id="stage">
+    <canvas id="gl" aria-label="3D 頭像，可以用手指滑動轉動"></canvas>
+    <canvas id="sv" role="img" aria-label="頭部側面透視圖：舌頭、嘴巴和聲帶跟著你的聲音動" hidden></canvas>
+    <div id="labels" hidden></div>
+    <div id="swipe" class="swipe"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 20h24M8 20l5-5M8 20l5 5M32 20l-5-5M32 20l-5 5M20 8v24M20 8l-5 5M20 8l5 5M20 32l-5-5M20 32l5-5"/></svg><span>用手指拖，可以轉</span></div>
+    <button class="reset" id="resetCam" type="button">↺ 擺回原本的角度</button>
+    <button class="viewsw" id="viewSw" type="button" aria-pressed="false">看舌頭和嘴巴</button>
+    <figure id="lxBox" role="button" tabindex="0" aria-label="放大看喉嚨肌肉的名稱"><canvas id="lx"></canvas><span class="lxside" aria-hidden="true"><b id="lxName">環杓後肌</b><small id="lxDo">打開吸氣</small><span class="lxtap"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>放大</span></span><figcaption id="lxCap">喉嚨肌肉示意（推算）</figcaption></figure>
+  </section>
+  <div id="tip" class="tip"></div>
+  <div id="lxBig" class="lxbig" hidden role="dialog" aria-modal="true" aria-labelledby="lxBigT">
+    <div class="lxb-card">
+      <div class="lxb-head"><b id="lxBigT">喉嚨裡的肌肉（從上往下看）</b><button class="lxb-x" id="lxClose" type="button">關閉</button></div>
+      <canvas id="lxL" aria-label="喉嚨肌肉放大圖，黃框＝現在正在出力的肌肉"></canvas>
+      <p class="lxb-now" id="lxNow"></p>
+      <ul class="lxb-list">
+        <li data-k="TA"><b>甲杓肌</b>在聲帶裡面。出力時聲帶變厚，聲音比較像講話（真音）。</li>
+        <li data-k="CT"><b>環甲肌</b>把聲帶往前拉長、變薄。唱越高，它越出力。</li>
+        <li data-k="LCA"><b>環杓側肌</b>把兩條聲帶往中間合起來，才發得出聲音。</li>
+        <li data-k="IA"><b>杓間肌</b>關住聲帶後面那條縫；沒關緊，聲音就會漏氣。</li>
+        <li data-k="PCA"><b>環杓後肌</b>把聲帶打開，讓你吸氣。</li>
+      </ul>
+      <p class="lxb-fine">唱歌時其實是好幾條一起出力，黃框只標現在最主要的那一條。這是從你的聲音推算出來的示意圖，不是真的拍到你的喉嚨。</p>
+    </div>
+  </div>
+  <section id="meter" aria-label="聲音類型刻度">
+    <div class="m-bar"><div class="z" style="--c:#ff4f7b">真音</div><div class="z" style="--c:#ffad4a">強混</div><div class="z" style="--c:#3ddbc9">平衡混</div><div class="z" style="--c:#5fa8ff">弱混</div><div class="z" style="--c:#8a86ff">頭聲</div><div class="z" style="--c:#e38bf5">假音</div><i class="m-dot"></i></div>
+    <div class="m-ends"><span>← 厚、像講話</span><span>輕、薄 →</span></div>
+  </section>
+  <section id="pitch"><canvas id="pvc" hidden></canvas>
+    <div class="sg-lane"><canvas id="sgLane" aria-label="原唱的音高（灰色條）和你唱的線（顏色＝聲音類型）"></canvas><div class="sg-count" id="sgCount" aria-live="polite"></div><div class="sg-end" id="sgEnd"></div><div class="sg-intro" id="sgIntro" hidden></div>
+    <section id="now"><span class="newb" id="newB">新解鎖！</span>
+        <div class="type"><b id="tName">等你出聲</b><small id="tPlain">唱的時候會顯示你用的聲音</small></div>
+        <div class="note"><b id="nName">—</b><small id="nHz"></small></div>
+      </section></div>
+    <div class="sg-now"><div class="sg-prog"><i id="sgProg"></i></div><p id="sgHint"></p></div>
+  </section>
+  <section id="spec" hidden><div class="lt" id="specT"><b>聲音圖</b></div><canvas></canvas></section>
+  <footer id="dock" class="glass">
+    <div class="sg-dock" id="sgDock"></div>
+    <div class="dk" hidden><button class="btn2" id="songBtn" type="button">唱一首歌</button><button class="btn" id="sumBtn" type="button" disabled>唱 3 次看總結</button></div>
+  </footer>
+</div>
+<div id="sheet" class="sheet"></div>
+<div id="diag" aria-hidden="true"></div>
+</body>
+</html>
